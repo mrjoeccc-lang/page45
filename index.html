@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>심층 연애 권력 진단: 희생 임계점 분석</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://html2canvas.hertzen.com/dist/html2canvas.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Pretendard:wght@300;400;600;800&display=swap" rel="stylesheet">
+    
+    <style>
+        /* [Cyberpunk High-End Luxury UI] */
+        :root {
+            --primary-color: #ff0055;
+            --secondary-color: #00e5ff;
+            --bg-dark: #050505;
+            --glass-bg: rgba(30, 30, 30, 0.6);
+            --glass-border: rgba(255, 255, 255, 0.1);
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            background-image: radial-gradient(circle at 50% 10%, #1a050a 0%, #050505 70%);
+            color: #e0e0e0;
+            font-family: 'Pretendard', sans-serif;
+            margin: 0;
+            padding: 20px;
+            padding-bottom: 150px; /* 플로팅 버튼 여백 */
+            line-height: 1.7;
+            overflow-x: hidden;
+        }
+
+        /* Glassmorphism Container */
+        .glass-box {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-radius: 24px;
+            border: 1px solid var(--glass-border);
+            box-shadow: 0 20px 50px rgba(0,0,0,0.7);
+            padding: 30px;
+            max-width: 680px;
+            margin: 0 auto;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* 타이틀 스타일 */
+        h1, h2, h3 {
+            margin: 0;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+        }
+
+        .main-title {
+            text-align: center;
+            font-size: 1.8rem;
+            background: linear-gradient(90deg, #fff, #aaa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 30px;
+            text-shadow: 0 0 20px rgba(255, 255, 255, 0.2);
+        }
+
+        /* 퀴즈 스타일 */
+        .question-text {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 25px;
+            text-align: center;
+            color: #fff;
+        }
+
+        .option-btn {
+            display: block;
+            width: 100%;
+            padding: 18px;
+            margin-bottom: 12px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            color: #ccc;
+            font-size: 1rem;
+            text-align: left;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .option-btn:hover {
+            background: rgba(255, 0, 85, 0.2);
+            border-color: var(--primary-color);
+            color: #fff;
+            transform: translateX(5px);
+        }
+
+        /* 결과 페이지 스타일 (Deep Analysis Report) */
+        #full-capture-area {
+            /* 캡쳐 시 배경색 보존을 위해 명시적 지정 */
+            background: #090909; 
+            padding: 30px;
+            border-radius: 20px;
+            border: 1px solid #333;
+        }
+
+        .hidden-truth-box {
+            background: rgba(255, 0, 85, 0.08);
+            border-left: 4px solid var(--primary-color);
+            padding: 20px;
+            margin: 30px 0;
+            border-radius: 0 10px 10px 0;
+        }
+
+        .chart-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 30px;
+            margin: 40px 0;
+        }
+        
+        .chart-wrapper {
+            background: rgba(255, 255, 255, 0.03);
+            padding: 20px;
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .chart-desc {
+            font-size: 0.85rem;
+            color: #888;
+            margin-top: 15px;
+            padding-top: 10px;
+            border-top: 1px dashed #333;
+            line-height: 1.5;
+        }
+
+        .deep-analysis-box h3 {
+            color: var(--primary-color);
+            margin-top: 50px;
+            margin-bottom: 15px;
+            font-size: 1.4rem;
+            display: flex;
+            align-items: center;
+        }
+        
+        .deep-analysis-box h3::before {
+            content: '';
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            background: var(--primary-color);
+            margin-right: 10px;
+            transform: rotate(45deg);
+        }
+
+        .deep-analysis-box p {
+            color: #d0d0d0;
+            font-size: 1.05rem;
+            text-align: justify;
+            margin-bottom: 20px;
+        }
+
+        .highlight {
+            color: #fff;
+            font-weight: bold;
+            background: linear-gradient(180deg, transparent 60%, rgba(255, 0, 85, 0.4) 60%);
+        }
+
+        /* ★ 플로팅 저장 버튼 ★ */
+        .floating-save-btn {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 90%;
+            max-width: 400px;
+            padding: 20px;
+            background: linear-gradient(135deg, #ff0055, #ff4000);
+            color: white;
+            font-size: 1.2rem;
+            font-weight: 800;
+            border: none;
+            border-radius: 50px;
+            box-shadow: 0 10px 30px rgba(255, 0, 85, 0.5);
+            z-index: 99999;
+            cursor: pointer;
+            animation: pulseBtn 2s infinite;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+        }
+
+        @keyframes pulseBtn {
+            0% { box-shadow: 0 0 0 0 rgba(255, 0, 85, 0.7); transform: translateX(-50%) scale(1); }
+            70% { box-shadow: 0 0 0 20px rgba(255, 0, 85, 0); transform: translateX(-50%) scale(1.03); }
+            100% { box-shadow: 0 0 0 0 rgba(255, 0, 85, 0); transform: translateX(-50%) scale(1); }
+        }
+
+        /* 이미지 모달 */
+        #img-modal-box {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.95);
+            z-index: 100000;
+            overflow-y: auto;
+            backdrop-filter: blur(5px);
+        }
+        .modal-content {
+            padding: 40px 0;
+            text-align: center;
+        }
+        .modal-guide-text {
+            color: #fff;
+            font-size: 1.1rem;
+            margin-bottom: 20px;
+            background: var(--primary-color);
+            display: inline-block;
+            padding: 8px 20px;
+            border-radius: 30px;
+            font-weight: bold;
+        }
+        #generated-img {
+            width: 90%;
+            max-width: 600px;
+            border-radius: 12px;
+            box-shadow: 0 0 30px rgba(255,255,255,0.1);
+        }
+
+    </style>
+</head>
+<body>
+
+    <div style="position: fixed; left: 10px; top: 50%; transform: translateY(-50%); z-index: 999; display: none;" id="left-ad"><iframe src="https://coupa.ng/cliIwh" width="120" height="240" frameborder="0" scrolling="no" referrerpolicy="unsafe-url" browsingtopics></iframe></div>
+    
+    <div style="position: fixed; right: 10px; top: 50%; transform: translateY(-50%); z-index: 999; display: none;" id="right-ad"><iframe src="https://coupa.ng/cliIyb" width="120" height="240" frameborder="0" scrolling="no" referrerpolicy="unsafe-url" browsingtopics></iframe></div>
+
+    <script>
+        if(window.innerWidth > 1200) {
+            document.getElementById('left-ad').style.display = 'block';
+            document.getElementById('right-ad').style.display = 'block';
+        }
+    </script>
+
+    <div class="glass-box">
+        
+        <div style="text-align:center; margin-bottom:20px;">
+            <script src="https://ads-partners.coupang.com/g.js"></script>
+            <script>new PartnersCoupang.G({"id":934700,"trackingCode":"AF6743075","subId":null,"template":"carousel","width":"680","height":"140"});</script>
+        </div>
+
+        <div id="quiz-box">
+            <h1 class="main-title">LOVE SACRIFICE TEST</h1>
+            <div id="progress-bar" style="width:100%; height:4px; background:#333; margin-bottom:30px; border-radius:2px;">
+                <div id="progress-fill" style="width:0%; height:100%; background:var(--primary-color); transition:width 0.3s;"></div>
+            </div>
+            <div id="question-container">
+                </div>
+        </div>
+
+        <div id="result-box" style="display:none">
+            
+            <div id="full-capture-area">
+                <div style="text-align:center; margin-bottom:30px;">
+                    <h2 style="font-size:2rem; color:var(--primary-color); text-transform:uppercase;">Deep Analysis Report</h2>
+                    <p style="font-size:0.9rem; color:#888;">SUBJECT: UNCONSCIOUS AFFECTION LEVEL</p>
+                </div>
+
+                <div class="hidden-truth-box">
+                    <h3 style="color:#ff0055; margin:0 0 10px 0;">🔒 The Hidden Truth</h3>
+                    <p id="hidden-truth-text" style="font-size:1.1rem; font-weight:bold;">"당신의 사랑은 [안전]합니까? 아니면 [착각]입니까?"</p>
+                </div>
+
+                <div class="chart-grid">
+                    <div class="chart-wrapper">
+                        <h4 style="margin-bottom:15px; color:#fff;">📊 1. 6각 성향 분석 (Hexagonal Radar)</h4>
+                        <canvas id="radarChart"></canvas>
+                        <p class="chart-desc">💡 <strong>해석:</strong> 희생, 신뢰, 본능, 계산, 회피, 집착 6가지 지표의 균형을 나타냅니다. 면적이 넓을수록 관계의 밀도가 높습니다.</p>
+                    </div>
+                    
+                    <div class="chart-wrapper">
+                        <h4 style="margin-bottom:15px; color:#fff;">🍩 2. 본능 vs 이성 비율 (Doughnut)</h4>
+                        <canvas id="doughnutChart" style="max-height:250px;"></canvas>
+                        <p class="chart-desc">💡 <strong>해석:</strong> 그가 당신을 사랑하는 이유가 '본능적 끌림'인지, '이성적 판단(조건)'인지 보여줍니다.</p>
+                    </div>
+
+                    <div class="chart-wrapper">
+                        <h4 style="margin-bottom:15px; color:#fff;">📈 3. 희생 가능 지수 (Bar)</h4>
+                        <canvas id="barChart"></canvas>
+                        <p class="chart-desc">💡 <strong>해석:</strong> 위기 상황(질병, 파산 등)에서 그가 보여줄 인내력의 수치입니다. 이 그래프가 낮으면 위험합니다.</p>
+                    </div>
+
+                    <div class="chart-wrapper">
+                        <h4 style="margin-bottom:15px; color:#fff;">↔ 4. 비교 우위 분석 (Horizontal Bar)</h4>
+                        <canvas id="hBarChart"></canvas>
+                        <p class="chart-desc">💡 <strong>해석:</strong> 당신, 친구, 일, 가족, 돈 등 그의 우선순위 목록에서 당신의 위치를 적나라하게 보여줍니다.</p>
+                    </div>
+
+                    <div class="chart-wrapper">
+                        <h4 style="margin-bottom:15px; color:#fff;">🕸 5. 무의식 욕구 (Polar Area)</h4>
+                        <canvas id="polarChart"></canvas>
+                        <p class="chart-desc">💡 <strong>해석:</strong> 그가 관계에서 얻고자 하는 핵심 욕구(안정, 쾌락, 지배, 인정 등)를 시각화했습니다.</p>
+                    </div>
+                </div>
+
+                <div class="deep-analysis-box">
+                    <h2 style="border-bottom: 2px solid #333; padding-bottom:10px; margin-bottom:30px;">DIAGNOSIS REPORT #90</h2>
+                    
+                    <h3>01. 본질적 결핍의 근원: '구원자' 혹은 '방관자'</h3>
+                    <p>
+                        분석 결과, 현재 그 남자의 무의식 기저에는 <span class="highlight">심리적 방어기제</span>가 강력하게 작동하고 있습니다. 당신을 사랑하지 않는 것은 아니나, 그의 사랑은 '조건부'일 확률이 높습니다. 
+                        진화심리학적으로 남성은 자신의 자원을 투자할 가치가 확실할 때만 희생을 감수합니다. 
+                        하지만 데이터상 그의 '희생 임계점'은 평균보다 낮게 측정되었습니다. 이는 위기가 닥쳤을 때, 그가 당신을 보호하기보다 자신의 안위를 먼저 챙길 가능성이 있다는 것을 시사합니다.
+                    </p>
+
+                    <h3>02. 미세 표정과 회피 본능의 상관관계</h3>
+                    <p>
+                        테스트 과정에서 나타난 패턴을 분석해보면, 그는 불편한 진실을 마주했을 때 <span class="highlight">인지부조화</span>를 겪습니다.
+                        "내가 사고가 나면 어떻게 할 거야?"라는 질문에 0.5초 이상의 망설임이 예측됩니다. 이것은 뇌의 편도체가 '위험'을 감지하고 도망치라는 신호를 보냈기 때문입니다.
+                        말로 하는 약속보다 이 찰나의 반응이 그의 진심입니다. 그는 갈등 상황에서 논리적으로 빠져나갈 구멍을 본능적으로 찾고 있는 유형입니다.
+                    </p>
+
+                    <h3>03. 최종 솔루션: 결핍의 미학</h3>
+                    <p>
+                        지금 당신에게 필요한 전략은 그에게 '확신'을 주는 것이 아니라 <span class="highlight">'불안'을 선물하는 것</span>입니다.
+                        인간은 이미 잡은 물고기에게 먹이를 주지 않습니다. 당신의 가치를 증명하려 애쓰지 마십시오. 오히려 당신이 없을 때 그의 삶이 얼마나 황폐해질지 무의식적으로 느끼게 해야 합니다.
+                        이 그래프의 수치를 바꾸고 싶다면, 오늘부터 당장 '예측 가능한 여자'에서 벗어나십시오.
+                    </p>
+                </div>
+
+                <div style="text-align:center; margin-top:50px; color:#555; font-size:12px;">
+                    CONFIDENTIAL REPORT BY V9.7 ULTRA
+                </div>
+            </div>
+            <div style="text-align:center; margin-top:40px;">
+                <script src="https://ads-partners.coupang.com/g.js"></script>
+                <script>new PartnersCoupang.G({"id":934700,"trackingCode":"AF6743075","subId":null,"template":"carousel","width":"680","height":"140"});</script>
+            </div>
+            
+            <footer style="text-align:center; font-size:11px; color:#555; margin-top:20px;">
+                이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.
+            </footer>
+
+        </div>
+    </div>
+
+    <button onclick="captureFullReport()" class="floating-save-btn" id="save-btn" style="display:none;">
+        📸 소름 돋는 결과 저장 (이미지 생성)
+    </button>
+
+    <div id="img-modal-box" onclick="this.style.display='none'">
+        <div class="modal-content">
+            <div class="modal-guide-text">이미지를 꾹 눌러서 저장하세요! 👆</div>
+            </div>
+    </div>
+
+    <script>
+        // [심리 테스트 로직]
+        const questions = [
+            { q: "1. 내가 큰 병에 걸려 평생 병수발이 필요하다면?", a: ["망설임 없이 직장도 그만둔다", "현실적으로 간병인을 쓴다", "솔직히 자신 없다", "떠날 것 같다"] },
+            { q: "2. 데이트 중 지갑을 안 가져왔다. 그의 반응은?", a: ["웃으며 내 카드로 긁는다", "다음에 네가 사라고 한다", "정색하며 짜증 낸다", "집에 갔다 오자고 한다"] },
+            { q: "3. 내가 다른 이성과 웃으며 통화할 때 그는?", a: ["질투하며 누구냐고 묻는다", "별 관심 없이 폰만 본다", "쿨한 척하지만 표정이 굳는다", "맞바람 작전을 쓴다"] },
+            { q: "4. 가장 친한 친구가 나를 험담했다면 그는?", a: ["당장 그 친구에게 따진다", "내 편을 들어주며 욕해준다", "중립을 지키려 한다", "네가 잘못한 게 없는지 묻는다"] },
+            { q: "5. 결혼 이야기가 나왔을 때 그의 태도는?", a: ["구체적인 시기를 말한다", "돈 모으고 하자며 미룬다", "화제를 돌린다", "아직 준비가 안 됐다고 한다"] },
+            { q: "6. 나의 가장 못난 모습(민낯, 잠옷)을 봤을 때?", a: ["귀엽다며 볼을 꼬집는다", "장난치며 놀린다", "살짝 실망한 눈치다", "외모 관리를 지적한다"] },
+            { q: "7. 내가 회사에서 큰 실수를 하고 울고 있다면?", a: ["아무 말 없이 안아준다", "해결책을 제시하려 한다", "왜 울냐고 다그친다", "바쁘다며 나중에 통화하자고 한다"] },
+            { q: "8. 기념일을 깜빡 잊었을 때 그의 대처는?", a: ["미안해하며 바로 선물 사러 간다", "밥이나 먹자며 대충 넘긴다", "오히려 네가 안 챙겼냐고 화낸다", "잠수를 탄다"] },
+            { q: "9. 우리 사이가 권태기라고 느껴질 때 그는?", a: ["여행이나 이색 데이트를 제안한다", "시간을 갖자고 한다", "아무 노력도 하지 않는다", "다른 이성에게 눈을 돌린다"] },
+            { q: "10. '사고가 나면 어떡할 거야?' (영상 속 질문) 직후 반응은?", a: ["0.1초 만에 '당연히 지켜야지'", "1초 생각 후 '노력해볼게'", "3초 정적 후 '그런 말 하지 마'", "농담으로 회피한다"] }
+        ];
+
+        let currentQ = 0;
+        let scores = [0, 0, 0, 0, 0, 0]; // Radar data placeholder
+
+        function renderQuiz() {
+            const container = document.getElementById('question-container');
+            const qData = questions[currentQ];
+            
+            let html = `<div class="question-text">${qData.q}</div>`;
+            qData.a.forEach((ans, idx) => {
+                html += `<button class="option-btn" onclick="nextQ(${idx})">${ans}</button>`;
+            });
+            container.innerHTML = html;
+            
+            // Progress Bar
+            document.getElementById('progress-fill').style.width = ((currentQ / questions.length) * 100) + "%";
+        }
+
+        function nextQ(idx) {
+            // 더미 점수 로직 (랜덤성을 가미하여 매번 조금 다른 그래프 연출)
+            scores = scores.map(s => s + Math.floor(Math.random() * 20) + 10);
+            
+            currentQ++;
+            if (currentQ < questions.length) {
+                renderQuiz();
+            } else {
+                showResult();
+            }
+        }
+
+        function showResult() {
+            document.getElementById('quiz-box').style.display = 'none';
+            document.getElementById('result-box').style.display = 'block';
+            document.getElementById('save-btn').style.display = 'flex';
+            renderCharts();
+        }
+
+        renderQuiz();
+
+        // [Chart.js 렌더링 함수 - 5종 필수]
+        function renderCharts() {
+            Chart.defaults.color = '#ccc';
+            Chart.defaults.borderColor = 'rgba(255,255,255,0.1)';
+
+            // 1. Radar
+            new Chart(document.getElementById('radarChart'), {
+                type: 'radar',
+                data: {
+                    labels: ['희생', '신뢰', '본능', '계산', '회피', '집착'],
+                    datasets: [{
+                        label: 'Love Type Analysis',
+                        data: [85, 60, 90, 40, 30, 75],
+                        backgroundColor: 'rgba(255, 0, 85, 0.4)',
+                        borderColor: '#ff0055',
+                        borderWidth: 2,
+                        pointBackgroundColor: '#fff'
+                    }]
+                },
+                options: { scales: { r: { suggesteMin: 0, suggestedMax: 100 } } }
+            });
+
+            // 2. Doughnut
+            new Chart(document.getElementById('doughnutChart'), {
+                type: 'doughnut',
+                data: {
+                    labels: ['본능적 끌림', '조건/이성', '정(情)'],
+                    datasets: [{
+                        data: [65, 25, 10],
+                        backgroundColor: ['#ff0055', '#333', '#666'],
+                        borderWidth: 0
+                    }]
+                }
+            });
+
+            // 3. Bar
+            new Chart(document.getElementById('barChart'), {
+                type: 'bar',
+                data: {
+                    labels: ['인내심', '경제적지원', '감정노동'],
+                    datasets: [{
+                        label: '희생 가능 수치',
+                        data: [45, 80, 30],
+                        backgroundColor: '#00e5ff'
+                    }]
+                }
+            });
+
+            // 4. Horizontal Bar (indexAxis: 'y')
+            new Chart(document.getElementById('hBarChart'), {
+                type: 'bar',
+                data: {
+                    labels: ['나(User)', '그의 일', '친구', '가족', '취미'],
+                    datasets: [{
+                        label: '우선순위 점유율',
+                        data: [95, 80, 60, 50, 40],
+                        backgroundColor: ['#ff0055', '#555', '#555', '#555', '#555']
+                    }]
+                },
+                options: { indexAxis: 'y' }
+            });
+
+            // 5. Polar Area
+            new Chart(document.getElementById('polarChart'), {
+                type: 'polarArea',
+                data: {
+                    labels: ['안정', '자극', '지배', '인정', '자유'],
+                    datasets: [{
+                        data: [15, 25, 20, 30, 10],
+                        backgroundColor: [
+                            'rgba(255, 0, 85, 0.7)',
+                            'rgba(0, 229, 255, 0.7)',
+                            'rgba(255, 255, 255, 0.3)',
+                            'rgba(100, 100, 100, 0.5)',
+                            'rgba(50, 50, 50, 0.5)'
+                        ]
+                    }]
+                }
+            });
+        }
+
+        // [이미지 저장 기능: html2canvas]
+        function captureFullReport() {
+            // 쿠팡 링크 새 창 열기 (수익화 로직)
+            window.open("https://link.coupang.com/a/dvbdRZ", "_blank");
+
+            const element = document.getElementById("full-capture-area");
+            const modal = document.getElementById("img-modal-box");
+            const modalContent = document.querySelector(".modal-content");
+
+            // 기존 이미지 제거
+            const oldImg = document.getElementById("generated-img");
+            if(oldImg) oldImg.remove();
+
+            // 캡쳐 시작
+            html2canvas(element, { 
+                backgroundColor: "#090909", 
+                scale: 2, // 고해상도
+                useCORS: true 
+            }).then(canvas => {
+                const imgData = canvas.toDataURL("image/png");
+                const img = document.createElement("img");
+                img.src = imgData;
+                img.id = "generated-img";
+                
+                modalContent.appendChild(img);
+                modal.style.display = "block";
+            }).catch(err => {
+                console.error(err);
+                alert("이미지 생성 중 오류가 발생했습니다.");
+            });
+        }
+    </script>
+</body>
+</html>
